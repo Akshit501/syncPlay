@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Socket Test</title>
+</head>
+<body>
+  <h2>Music Party Room Test</h2>
+
+  <input id="roomCode" placeholder="Enter Room Code" />
+  <button onclick="joinRoom()">Join Room</button>
+
+  <h3>Chat</h3>
+  <input id="msg" placeholder="Message..." />
+  <button onclick="sendMessage()">Send</button>
+
+  <div id="chatBox"></div>
+
+  <h3>Controls</h3>
+  <button onclick="play()">Play ▶</button>
+  <button onclick="pause()">Pause ⏸</button>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:5000"); // backend running
+
+    let currentRoom = "";
+
+    function joinRoom() {
+      const roomCode = document.getElementById("roomCode").value;
+      currentRoom = roomCode;
+      socket.emit("join_room", roomCode);
+      log(`Joined room: ${roomCode}`);
+    }
+
+    function sendMessage() {
+      const msg = document.getElementById("msg").value;
+      socket.emit("chat_message", { roomCode: currentRoom, message: msg });
+    }
+
+    function play() {
+      socket.emit("play", currentRoom);
+    }
+
+    function pause() {
+      socket.emit("pause", currentRoom);
+    }
+
+    // Listen for messages
+    socket.on("chat_message", (data) => {
+      log(`${data.user}: ${data.message}`);
+    });
+
+    socket.on("play", () => {
+      log("▶ Play signal received");
+    });
+
+    socket.on("pause", () => {
+      log("⏸ Pause signal received");
+    });
+
+    socket.on("user_joined", (userId) => {
+      log(`User joined: ${userId}`);
+    });
+
+    function log(msg) {
+      const div = document.createElement("div");
+      div.innerText = msg;
+      document.getElementById("chatBox").appendChild(div);
+    }
+  </script>
+</body>
+</html>
